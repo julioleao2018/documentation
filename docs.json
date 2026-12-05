@@ -25,15 +25,36 @@
         "groups": [
           {
             "group": "Começo",
-            "pages": ["pages/introducao"]
+            "pages": [
+              "pages/introducao"
+            ]
           },
           {
             "group": "Sua conta",
-            "pages": ["pages/papeis", "pages/convites", "pages/seguranca-da-conta"]
+            "pages": [
+              "pages/papeis",
+              "pages/convites",
+              "pages/seguranca-da-conta"
+            ]
           },
           {
             "group": "Integração",
-            "pages": ["pages/webhooks/visao-geral", "pages/webhooks/eventos", "pages/webhooks/validar-assinatura"]
+            "pages": [
+              "pages/webhooks/visao-geral",
+              "pages/webhooks/eventos",
+              "pages/webhooks/validar-assinatura"
+            ]
+          },
+          {
+            "group": "API",
+            "pages": [
+              "pages/api/autenticacao",
+              "pages/api/cobrancas"
+            ]
+          },
+          {
+            "group": "Referência da API",
+            "openapi": "openapi.yaml"
           }
         ]
       }

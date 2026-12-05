@@ -5,12 +5,12 @@ icon: webhook
 ---
 
 Um webhook é uma requisição `POST` que a SaphiraPay envia ao seu sistema quando algo acontece, como uma venda que
-passou a ter diferença no repasse. Você não precisa ficar perguntando: o aviso chega sozinho.
+passou a ter diferença no repasse ou uma cobrança paga. Você não precisa ficar perguntando: o aviso chega sozinho.
 
 <Info>
   **Modo Sandbox.** Nesta fase, as organizações funcionam no Modo Sandbox: dados fictícios, sem dinheiro real. Os avisos
-  vão para um **receptor de teste** da SaphiraPay, que confere a assinatura como o seu sistema faria. O cadastro de um
-  endereço próprio chega numa próxima etapa.
+  começam indo para um **receptor de teste** da SaphiraPay, que confere a assinatura como o seu sistema faria. Quando
+  quiser, troque pelo endereço do seu sistema.
 </Info>
 
 ## Onde configurar
@@ -18,7 +18,12 @@ passou a ter diferença no repasse. Você não precisa ficar perguntando: o avis
 No painel, abra **Integração > Webhooks**. Lá você encontra:
 
 - **Destino:** o endereço que recebe os avisos e o **segredo de assinatura** (visível só para o Administrador).
-- **Evento habilitado:** hoje, [`reconciliation.discrepancy_detected`](/pages/webhooks/eventos).
+- **Para onde enviar:** o receptor de teste ou **Meu endereço**, um endereço `https://` público do seu sistema.
+  Endereços de rede interna (localhost, IPs privados) são recusados.
+- **Eventos:** marque quais avisos quer receber: [`reconciliation.discrepancy_detected`](/pages/webhooks/eventos) e
+  [`checkout.paid`](/pages/webhooks/eventos). O evento de teste vai sempre.
+- **Gerar novo segredo:** troca o segredo de assinatura. O anterior para de valer **na hora**: atualize o seu sistema
+  logo em seguida.
 - **Última entrega** e o **histórico**: cada evento com a situação (Na fila, Entregue ou Falhou). Clique num evento para
   ver cada tentativa (hora, número, resposta HTTP), o corpo enviado e os cabeçalhos.
 
@@ -27,6 +32,7 @@ No painel, abra **Integração > Webhooks**. Lá você encontra:
 | Ação | O que faz | Quem pode |
 | --- | --- | --- |
 | **Enviar evento de teste** | Cria um evento `webhook.test` e envia ao destino | Administrador |
+| **Salvar destino** e **Gerar novo segredo** | Mudam o endereço, os eventos e o segredo | Administrador |
 | **Simular falha na próxima entrega** | O receptor de teste recusa a próxima entrega com HTTP 503, para você ver a nova tentativa | Administrador |
 | **Reenviar evento** | Envia de novo o mesmo evento (mesmo `id` e corpo). Nada muda na conciliação | Administrador |
 | Ver o histórico e o detalhe | | Administrador e Consulta |
@@ -41,7 +47,7 @@ No painel, abra **Integração > Webhooks**. Lá você encontra:
 
 <Columns cols={2}>
   <Card title="Eventos" icon="bell-ring" href="/pages/webhooks/eventos">
-    Campos e exemplo do aviso de diferença no repasse.
+    Campos e exemplos dos avisos de diferença no repasse e de cobrança paga.
   </Card>
   <Card title="Validar a assinatura" icon="key-round" href="/pages/webhooks/validar-assinatura">
     Confirme que o aviso veio da SaphiraPay e trate repetições.

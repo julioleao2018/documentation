@@ -45,6 +45,43 @@ provedor repetir a mesma atualização, nenhum aviso novo é criado. Valores sem
 | `data.currency` | Sempre `BRL`. |
 | `data.providerVersion` | Versão da venda no provedor. Avisos podem chegar fora de ordem: guarde a maior que já viu. |
 
+## checkout.paid
+
+Sai quando uma [cobrança](/pages/api/cobrancas) é paga. Um aviso por cobrança.
+
+```json Exemplo (dados fictícios)
+{
+  "id": "evt_2b7e4c1a-9d3f-4a6b-8e21-5f0c7a9d3b18",
+  "type": "checkout.paid",
+  "apiVersion": "2026-12-01",
+  "createdAt": "2026-12-05T18:24:22Z",
+  "environment": "sandbox",
+  "data": {
+    "checkout": {
+      "id": "be52c592-706e-4038-90df-645a3e1b0b6f",
+      "externalRef": "pedido-1234",
+      "url": "https://pagar.exemplo/pagar/be52c592-706e-4038-90df-645a3e1b0b6f"
+    },
+    "amountCents": 9980,
+    "currency": "BRL",
+    "method": "pix",
+    "paidAt": "2026-12-05T18:24:22Z",
+    "items": [
+      { "productId": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f", "name": "Plano mensal", "quantity": 2, "unitCents": 4990 }
+    ]
+  }
+}
+```
+
+| Campo | O que é |
+| --- | --- |
+| `data.checkout.id` | Id da cobrança na SaphiraPay. |
+| `data.checkout.externalRef` | A referência que você deu ao criar (some quando vazia). Use para achar o pedido. |
+| `data.amountCents` | Valor pago, em centavos. |
+| `data.method` | Forma de pagamento. Hoje, `pix`. |
+| `data.paidAt` | Quando o pagamento foi confirmado (UTC). |
+| `data.items` | Produtos, quantidades e preços da cobrança. |
+
 ## webhook.test
 
 Enviado quando o Administrador clica em **Enviar evento de teste** no painel. Serve para testar o recebimento e a

@@ -1,0 +1,70 @@
+---
+title: Produtos e cobranças
+description: Cadastre o que você vende e gere links de pagamento Pix pelo painel ou pela API.
+icon: link-2
+---
+
+Uma **cobrança** é um link de pagamento que você manda ao cliente. Ela junta um ou mais **produtos** do seu catálogo,
+vale por **24 horas** e, quando é paga, a SaphiraPay avisa o seu sistema pelo webhook
+[`checkout.paid`](/pages/webhooks/eventos).
+
+<Info>
+  **Modo Sandbox.** A página de pagamento mostra um QR Code ilustrativo e o botão **Simular pagamento**, que confirma
+  a cobrança sem dinheiro real. Pagamento com cartão chega depois, junto com a tokenização do parceiro.
+</Info>
+
+## Pelo painel
+
+- **Vendas > Produtos:** nome, descrição e preço. O preço não muda depois de criado: cada cobrança guarda o nome e o
+  preço do momento em que foi criada. Desative o produto para tirá-lo das novas cobranças.
+- **Vendas > Cobranças:** escolha as quantidades, dê uma referência do seu sistema (opcional) e clique em
+  **Criar cobrança**. Copie o link e mande ao cliente. Dá para cancelar enquanto ela aguarda pagamento.
+- **Vendas > Personalizar checkout:** nome exibido, cor principal, cantos e tema claro ou escuro da página de
+  pagamento, com prévia no computador e no celular.
+
+## Pela API
+
+Use uma [chave de API](/pages/api/autenticacao). Valores em centavos.
+
+<Steps>
+  <Step title="Cadastre o produto">
+    ```bash
+    curl -X POST https://SEU_ENDERECO_DA_API/v1/products \
+      -H "Authorization: Bearer sk_sandbox_..." \
+      -H "Content-Type: application/json" \
+      -d '{"name": "Plano mensal", "priceCents": 4990}'
+    ```
+    Guarde o `data.id` do produto.
+  </Step>
+  <Step title="Crie a cobrança">
+    ```bash
+    curl -X POST https://SEU_ENDERECO_DA_API/v1/checkouts \
+      -H "Authorization: Bearer sk_sandbox_..." \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: pedido-1234" \
+      -d '{"items": [{"productId": "ID_DO_PRODUTO", "quantity": 2}], "externalRef": "pedido-1234"}'
+    ```
+    A resposta traz `data.url`, o link de pagamento, e `data.status` = `pending`.
+  </Step>
+  <Step title="Mande o link ao cliente">
+    Por e-mail, WhatsApp ou redirecionando do seu site. Quem tem o link consegue pagar até `expiresAt`.
+  </Step>
+  <Step title="Receba o aviso de pagamento">
+    Quando a cobrança é paga, chega o webhook `checkout.paid` com o mesmo `externalRef`. Você também pode consultar
+    `GET /v1/checkouts/{id}`.
+  </Step>
+</Steps>
+
+### Repetir sem duplicar
+
+Mande o cabeçalho `Idempotency-Key` com um valor seu (o número do pedido, por exemplo). Se a requisição for repetida
+com a mesma chave, a SaphiraPay devolve a cobrança que já existia com HTTP `200`, em vez de criar outra.
+
+### Situações da cobrança
+
+| `status` | O que significa |
+| --- | --- |
+| `pending` | Aguardando pagamento |
+| `paid` | Paga. `paidAt` tem o horário |
+| `expired` | Passou de 24 horas sem pagamento |
+| `cancelled` | Cancelada por você (`POST /v1/checkouts/{id}/cancel`) |
