@@ -50,8 +50,8 @@ Todos os códigos HTTP, o que fazer em cada um, limites e paginação estão na
 
 ## Limite de requisições
 
-Até **120 requisições por minuto por chave**. Passou disso, a resposta é `429` com o cabeçalho `Retry-After` (em
-segundos): espere esse tempo e tente de novo.
+Até **3.000 requisições por minuto por organização**, somando todas as chaves. Passou disso, a resposta é `429` com o
+cabeçalho `Retry-After` (em segundos): espere esse tempo e tente de novo. Se precisar de mais, fale com a SaphiraPay.
 
 <Card title="Cobranças pela API" icon="link-2" href="/pages/api/cobrancas">
   Cadastre produtos e crie links de pagamento a partir do seu sistema.

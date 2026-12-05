@@ -131,9 +131,25 @@ paths:
     get:
       tags: [Cobranças]
       summary: Listar cobranças
-      description: As 200 cobranças mais recentes.
+      description: Cobranças da mais recente para a mais antiga, em páginas por cursor.
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - name: startingAfter
+          in: query
+          description: Id da última cobrança da página anterior.
+          schema: { type: string, format: uuid }
       responses:
-        "200": { description: Cobranças., content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Checkout" } } } } } } }
+        "200":
+          description: Página de cobranças.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, hasMore]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Checkout" } }
+                  hasMore: { type: boolean, description: "true: há mais cobranças; peça a próxima página com startingAfter." }
+        "422": { $ref: "#/components/responses/Erro" }
     post:
       tags: [Cobranças]
       summary: Criar cobrança

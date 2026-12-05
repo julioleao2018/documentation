@@ -53,6 +53,9 @@ flowchart TD
 - Responda com **HTTP 2xx em até 5 segundos**. Qualquer outra resposta, ou nenhuma, conta como falha.
 - Depois de uma falha, a SaphiraPay tenta de novo após **10 s, 30 s, 2 min e 10 min**: 5 tentativas no total. Se todas
   falharem, o evento fica como **Falhou** e você pode reenviá-lo pelo painel.
+- Os avisos da sua loja saem em paralelo (até 20 ao mesmo tempo) e não esperam os de outras lojas. Por isso podem
+  chegar **fora da ordem** em que aconteceram: use o `createdAt` do evento e a situação atual do recurso, não a ordem
+  de chegada.
 - Cada tentativa leva o mesmo `id` de evento. Por isso, o mesmo aviso pode chegar mais de uma vez: veja
   [como tratar repetições](/pages/webhooks/validar-assinatura#entregas-repetidas).
 

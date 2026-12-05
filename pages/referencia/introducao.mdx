@@ -83,22 +83,24 @@ pode mudar de texto.
 
 | O quê | Limite |
 | --- | --- |
-| Requisições por chave de API | 120 por minuto |
+| Requisições por organização, somando todas as chaves | 3.000 por minuto |
 | Tamanho do corpo | 16 KB |
 | Tempo de cada requisição | 15 segundos |
 | Chaves ativas por organização | 10 |
 
-Passou do limite de requisições: `429 rate_limited` com `Retry-After`. A contagem recomeça a cada minuto.
+Passou do limite de requisições: `429 rate_limited` com `Retry-After`. A contagem recomeça a cada minuto e é só da
+sua organização: o volume de outros clientes não muda o seu limite. Precisa de mais de 3.000 por minuto? Fale com a
+SaphiraPay, que aumenta o limite da sua organização.
 
 ## Paginação e filtros
 
-`GET /v1/transactions` é paginada por cursor:
+`GET /v1/transactions` e `GET /v1/checkouts` são paginadas por cursor, da mais recente para a mais antiga:
 
 | Parâmetro | Padrão | O que faz |
 | --- | --- | --- |
 | `limit` | `20` | Itens por página, de 1 a 100 |
 | `startingAfter` | | Id do último item da página anterior |
-| `status` | | Filtra pela situação da conferência |
+| `status` | | Só em `/v1/transactions`: filtra pela situação da conferência |
 
 A resposta traz `hasMore`. Enquanto for `true`, peça a próxima página com `startingAfter` igual ao `id` do último
 item recebido.
@@ -108,8 +110,12 @@ curl "https://SEU_ENDERECO_DA_API/v1/transactions?limit=50&startingAfter=ID_DO_U
   -H "Authorization: Bearer sk_sandbox_..."
 ```
 
-`GET /v1/products` devolve o catálogo inteiro, ativos primeiro. `GET /v1/checkouts` devolve as 200 cobranças mais
-recentes.
+`GET /v1/products` devolve o catálogo inteiro, ativos primeiro.
+
+<Tip>
+  Para saber quando uma cobrança é paga, use o webhook [`checkout.paid`](/pages/webhooks/eventos) em vez de consultar
+  `GET /v1/checkouts/{id}` repetidas vezes. É instantâneo e não gasta o seu limite de requisições.
+</Tip>
 
 ## Erros mais comuns
 

@@ -8,6 +8,16 @@ rss: true
 Mudanças que podem pedir ajuste no seu sistema aparecem marcadas como **Atenção**. Acrescentar campos novos numa
 resposta não é considerado mudança incompatível: o seu código deve ignorar campos que não conhece.
 
+<Update label="05/12/2026" description="Limites por organização e paginação de cobranças" tags={["API", "Webhooks"]}>
+  - O limite de requisições passa a ser **por organização**, somando todas as chaves: **3.000 por minuto** (antes,
+    120 por minuto por chave). Pode ser aumentado pela SaphiraPay.
+  - `GET /v1/checkouts` passa a ser paginada por cursor, com `limit`, `startingAfter` e `hasMore`, como
+    `GET /v1/transactions`. **Atenção:** sem parâmetros, devolve as 20 cobranças mais recentes (antes, 200). Use
+    `hasMore` e `startingAfter` para ler as demais.
+  - Webhooks entregues em paralelo, até 20 ao mesmo tempo por loja. Os avisos podem chegar fora de ordem: use o
+    `createdAt` do evento.
+</Update>
+
 <Update label="05/12/2026" description="Respostas padronizadas e limites" tags={["API"]}>
   - Novos códigos de erro, todos no formato `{"error": {"code", "message"}}`: `400 bad_request` (JSON inválido),
     `405 method_not_allowed` (com o cabeçalho `Allow`), `413 payload_too_large` (corpo acima de 16 KB),
