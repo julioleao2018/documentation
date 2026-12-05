@@ -1,0 +1,66 @@
+---
+title: Autenticação
+description: Crie uma chave de API e use nas requisições do seu sistema.
+icon: key-round
+---
+
+A API da SaphiraPay é para o **servidor** do seu sistema (ERP, loja virtual, backend do app). Cada requisição leva a
+chave de API da organização no cabeçalho `Authorization`.
+
+## Criar a chave
+
+1. No painel, abra **Integração > Chaves de API** (só o Administrador vê esse item).
+2. Dê um nome que diga onde a chave vai ficar, como "ERP da loja", e clique em **Criar chave**.
+3. **Copie a chave na hora.** Por segurança, ela aparece uma única vez. Depois, a lista mostra só o começo dela.
+
+A chave começa com `sk_sandbox_` no Modo Sandbox e `sk_live_` em Produção. Cada organização pode ter até 10 chaves
+ativas. **Revogar** corta o acesso na hora e não dá para desfazer.
+
+<Warning>
+  Guarde a chave como uma senha: numa variável de ambiente ou cofre de segredos do servidor. **Nunca** no navegador,
+  no app do celular ou no repositório de código. Se vazar, revogue e crie outra.
+</Warning>
+
+## Usar a chave
+
+```bash
+curl https://SEU_ENDERECO_DA_API/v1/reconciliation/summary \
+  -H "Authorization: Bearer sk_sandbox_..."
+```
+
+A chave age em nome da organização dela, com o papel de Administrador. Ela só enxerga os dados da própria organização
+e do próprio ambiente (Sandbox ou Produção).
+
+## Respostas
+
+Deu certo: o conteúdo vem em `data`. Listas paginadas trazem também `hasMore`.
+
+```json
+{ "data": { "count": 2, "currency": "BRL", "expectedNetCents": 61800, "receivedNetCents": 59300, "diffCents": -2500 } }
+```
+
+Deu errado: `error.code` é estável para o seu código tratar; `error.message` explica em português.
+
+```json
+{ "error": { "code": "unauthenticated", "message": "Chave de API ausente, inválida ou revogada. Envie Authorization: Bearer <sua chave>." } }
+```
+
+| HTTP | `code` | Quando |
+| --- | --- | --- |
+| 401 | `unauthenticated` | Sem chave, chave inválida ou revogada |
+| 403 | `org_suspended` | O acesso da organização está suspenso |
+| 403 | `forbidden` | A chave não pode fazer essa operação |
+| 404 | `not_found` | O recurso não existe ou é de outra organização |
+| 409 | `conflict` | Conflita com o estado atual (ex.: cancelar uma cobrança já paga) |
+| 422 | `invalid_input` | Parâmetro ou corpo inválido |
+| 429 | `rate_limited` | Limite de requisições atingido |
+| 500 | `internal` | Erro nosso. Tente de novo em instantes |
+
+## Limite de requisições
+
+Até **120 requisições por minuto por chave**. Passou disso, a resposta é `429` com o cabeçalho `Retry-After` (em
+segundos): espere esse tempo e tente de novo.
+
+<Card title="Cobranças pela API" icon="link-2" href="/pages/api/cobrancas">
+  Cadastre produtos e crie links de pagamento a partir do seu sistema.
+</Card>
