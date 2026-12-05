@@ -1,0 +1,44 @@
+---
+title: Convites
+description: Como pessoas entram numa organização, por que o link vale uma vez e o que acontece em cada estado do convite.
+icon: mail-plus
+---
+
+Ninguém entra numa organização sem convite. O backoffice convida o primeiro Administrador ao criar a organização;
+depois, os Administradores do lojista convidam quem precisarem.
+
+## Ciclo de vida
+
+| Estado | Significado | O que a pessoa vê no link |
+| --- | --- | --- |
+| `pending` | Enviado, dentro do prazo | Cadastro (conta nova) ou botão de aceitar (conta existente) |
+| `accepted` | Já usado | "Este convite já foi usado" |
+| `revoked` | Cancelado por um Administrador ou pelo backoffice | "Este convite foi cancelado" |
+| `expired` | Passou de 7 dias | "Este convite expirou" |
+
+## Regras
+
+- O link tem um token aleatório de 256 bits e vale **7 dias**. O banco guarda só o hash do token.
+- Há no máximo um convite pendente por e-mail em cada organização. Para reenviar um convite vencido, basta convidar
+  de novo.
+- Se o e-mail não puder ser enviado, o convite é cancelado e a tela avisa para tentar de novo.
+- O token nunca aparece em respostas da API, logs ou auditoria. Para consultar um convite, ele vai no corpo da
+  requisição (`POST /api/invitations/lookup`), não na URL.
+
+## Pessoa nova
+
+Abrir o link recebido no e-mail convidado já prova o acesso a esse e-mail. A tela pede só **nome** e **senha**. Numa
+única transação, a API:
+
+1. trava o convite;
+2. confere que ele está pendente e no prazo;
+3. cria a conta (já com o e-mail verificado);
+4. marca o convite como usado e cria o vínculo com o papel do convite.
+
+Se o mesmo link for enviado várias vezes ao mesmo tempo, só uma tentativa cria a conta. As outras recebem
+`410 invite_used`.
+
+## Quem já tem conta
+
+O link mostra **Entrar para aceitar**. Depois do login, a pessoa confirma o convite. O e-mail da conta precisa ser o
+mesmo do convite: uma conta com outro e-mail recebe `403 invite_email_mismatch`.

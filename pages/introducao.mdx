@@ -1,0 +1,39 @@
+---
+title: Introdução
+description: O que é a SaphiraPay, o que já está disponível e como esta documentação está organizada.
+icon: book-open
+---
+
+A SaphiraPay é uma plataforma de pagamentos para lojistas brasileiros: Pix e cartão, conciliação e repasses, com um
+painel para acompanhar tudo. Esta documentação acompanha o produto desde a primeira etapa.
+
+## O que já está disponível
+
+A fundação do produto: **acesso**. Lojistas entram no **portal**, a equipe SaphiraPay opera o **backoffice**, e cada
+pessoa vê apenas o que o papel dela permite na própria organização.
+
+<Columns cols={2}>
+  <Card title="Primeiros passos" icon="rocket" href="/pages/primeiros-passos">
+    Suba o ambiente local e percorra a jornada do backoffice ao portal.
+  </Card>
+  <Card title="Organizações e papéis" icon="store" href="/pages/organizacoes-e-papeis">
+    Administrador, Consulta e admin interno: quem pode fazer o quê.
+  </Card>
+  <Card title="Autenticação e sessões" icon="shield-check" href="/pages/autenticacao-e-sessoes">
+    Senhas, sessões no servidor, CSRF, segundo fator e recuperação de senha.
+  </Card>
+  <Card title="Referência da API" icon="braces" href="/api-reference/introducao">
+    Cada rota, com parâmetros, respostas e erros, gerada do contrato OpenAPI.
+  </Card>
+</Columns>
+
+## O que vem depois
+
+- Integração com a adquirente (Cappta) e pagamentos com Pix e cartão.
+- API pública com chaves de acesso para integrar a loja, webhooks e SDKs.
+- Saph, o agente que investiga divergências de conciliação.
+
+<Info>
+  **Para agentes de IA:** todo o conteúdo está em texto simples. `/llms.txt` lista as páginas, `/llms-full.txt` traz
+  tudo num arquivo só, e cada página tem a versão Markdown terminando em `.md`.
+</Info>

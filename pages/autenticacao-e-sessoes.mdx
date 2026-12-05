@@ -1,0 +1,79 @@
+---
+title: Autenticação e sessões
+description: Senhas, sessões no servidor, proteção contra CSRF, limite de tentativas, segundo fator e recuperação de senha.
+icon: shield-check
+---
+
+A SaphiraPay tem autenticação própria, sem provedor de identidade externo. Tudo é feito na API, com bibliotecas
+consolidadas para as partes criptográficas.
+
+## Senhas
+
+- Guardadas com **Argon2id** (parâmetros recomendados pelo OWASP). Nunca em texto, nunca em log.
+- Regra: de 12 a 128 caracteres e diferente do e-mail. Sem exigência de símbolos: uma frase longa é a melhor senha.
+- Login com e-mail inexistente leva o mesmo tempo e devolve o mesmo erro (`invalid_credentials`) que senha errada,
+  para não revelar quem tem conta.
+
+## Sessões
+
+A sessão vive no servidor. O navegador guarda só um identificador aleatório num cookie `HttpOnly`, que o JavaScript
+da página não consegue ler.
+
+| | Portal | Backoffice |
+| --- | --- | --- |
+| Cookie | `sp_session` (`SameSite=Lax`) | `sp_admin` (`SameSite=Strict`) |
+| Inatividade | 30 minutos | 15 minutos |
+| Duração máxima | 8 horas | 4 horas |
+| Segundo fator | Não | Obrigatório |
+
+- Em HTTPS os cookies ganham `Secure` e o prefixo `__Host-`.
+- Todo login cria um identificador novo. Concluir o segundo fator troca o identificador de novo.
+- **Sair** revoga a sessão no servidor: o cookie antigo deixa de valer mesmo que alguém tenha uma cópia.
+- **Trocar a senha** revoga todas as sessões da conta.
+
+## Proteção contra CSRF
+
+- Requisições que alteram algo e vêm de outra origem são recusadas (`403 csrf`), inclusive o login.
+- Escritas autenticadas exigem o cabeçalho `X-CSRF-Token`, cujo valor vem de `GET /api/me` (ou `GET /api/admin/me`).
+- Corpos só em `application/json`.
+
+## Limite de tentativas
+
+Só tentativas que falham contam.
+
+| Ação | Por conta | Por IP |
+| --- | --- | --- |
+| Login | 5 a cada 15 min | 20 a cada 15 min |
+| Recuperação de senha | 3 por hora | 10 por hora |
+| Segundo fator | 5 códigos errados encerram a sessão pendente | |
+
+Ao estourar o limite, a API responde `429 rate_limited` com o cabeçalho `Retry-After`.
+
+## Segundo fator no backoffice
+
+- **TOTP**, o código de 6 dígitos de apps como Google Authenticator e 1Password. O mesmo código não vale duas vezes.
+- O segredo fica cifrado no banco (AES-256-GCM), com a chave fora dele.
+- No primeiro acesso, a pessoa recebe **10 códigos de recuperação**, exibidos uma única vez. Cada um vale uma vez.
+- Depois da senha, a sessão fica **pendente** por até 5 minutos. Até o código ser confirmado, todas as rotas
+  internas respondem `403 mfa_required`.
+
+## Recuperação de senha
+
+<Steps>
+  <Step title="Pedido">
+    A pessoa informa o e-mail. A resposta é sempre a mesma, exista a conta ou não.
+  </Step>
+  <Step title="Link">
+    O link chega por e-mail, vale **1 hora** e **uma vez**. O token vai depois do `#` no endereço, então não chega a
+    servidores nem a logs, e a página o apaga da barra assim que o lê.
+  </Step>
+  <Step title="Troca">
+    A nova senha encerra todas as sessões da conta e dispara um aviso de "senha alterada" por e-mail.
+  </Step>
+</Steps>
+
+## Auditoria
+
+Logins, falhas, bloqueios, segundo fator, trocas de senha, convites, vínculos, criação e suspensão de organizações
+ficam registrados com quem fez, o quê, em qual organização e quando. Senhas, tokens de convite ou de redefinição,
+segredos e códigos nunca entram na auditoria nem nos logs.
