@@ -26,6 +26,23 @@ vale por **24 horas** e, quando é paga, a SaphiraPay avisa o seu sistema pelo w
 
 Use uma [chave de API](/pages/api/autenticacao). Valores em centavos.
 
+```mermaid
+sequenceDiagram
+    participant S as Seu sistema
+    participant API as API SaphiraPay
+    participant C as Cliente
+    participant P as Página de pagamento
+    S->>API: POST /v1/checkouts (itens, externalRef, Idempotency-Key)
+    API-->>S: 201 com data.url e status pending
+    S->>C: Envia o link
+    C->>P: Abre o link e paga com Pix
+    P->>API: Pagamento confirmado
+    API->>S: Webhook checkout.paid (assinado)
+    S-->>API: HTTP 2xx em até 5 s
+    S->>API: GET /v1/checkouts/{id} (opcional)
+    API-->>S: status paid e paidAt
+```
+
 <Steps>
   <Step title="Cadastre o produto">
     ```bash

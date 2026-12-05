@@ -1,0 +1,146 @@
+---
+title: Introdução
+description: Endereço, autenticação, formato das respostas, códigos HTTP, limites e paginação da API da SaphiraPay.
+icon: book-open
+---
+
+A API da SaphiraPay é REST, recebe e devolve JSON e é feita para o **servidor** do seu sistema. Com ela você consulta
+vendas e conciliação, cadastra produtos e cria cobranças. Valores de dinheiro são sempre **inteiros em centavos**
+(`4990` é R$ 49,90) e datas seguem o formato ISO 8601 com fuso (`2026-12-05T14:30:00Z`).
+
+## Endereço da API
+
+Todas as rotas começam com `/v1`, depois do endereço da API que a SaphiraPay informa para a sua organização:
+
+```text
+https://SEU_ENDERECO_DA_API/v1
+```
+
+A chave de API diz o ambiente: `sk_sandbox_` no Modo Sandbox e `sk_live_` em Produção.
+
+## Autenticação
+
+Envie a chave de API da organização no cabeçalho `Authorization` em toda requisição:
+
+```bash
+curl https://SEU_ENDERECO_DA_API/v1/products \
+  -H "Authorization: Bearer sk_sandbox_..."
+```
+
+Requisições com corpo mandam também `Content-Type: application/json`. Veja como criar e guardar a chave em
+[Autenticação](/pages/api/autenticacao).
+
+## Formato da resposta
+
+Deu certo: o conteúdo vem em `data`.
+
+```json
+{ "data": { "id": "6f1c...", "name": "Plano mensal", "priceCents": 4990, "active": true } }
+```
+
+Deu errado: `error.code` é estável, para o seu código decidir o que fazer; `error.message` explica em português e
+pode mudar de texto.
+
+```json
+{ "error": { "code": "invalid_input", "message": "Parâmetros inválidos. Confira a documentação do endpoint." } }
+```
+
+## Códigos de status HTTP
+
+| HTTP | `code` | Quando acontece | O que fazer |
+| --- | --- | --- | --- |
+| `200` | | Deu certo. Também quando uma cobrança é repetida com a mesma `Idempotency-Key` | |
+| `201` | | Recurso criado | |
+| `400` | `bad_request` | O corpo não é um JSON válido | Corrija o corpo |
+| `401` | `unauthenticated` | Sem chave, chave inválida ou revogada | Confira o cabeçalho `Authorization` |
+| `403` | `org_suspended` | O acesso da organização está suspenso | Fale com a SaphiraPay |
+| `403` | `forbidden` | A chave não pode fazer essa operação | |
+| `404` | `not_found` | O recurso ou a rota não existe, ou é de outra organização | Confira o id e o caminho |
+| `405` | `method_not_allowed` | Método errado para a rota. O cabeçalho `Allow` lista os aceitos | Troque o método |
+| `409` | `conflict` | Conflita com o estado atual, como cancelar uma cobrança já paga | Consulte o recurso antes |
+| `413` | `payload_too_large` | Corpo acima de 16 KB | Envie menos itens por vez |
+| `415` | `unsupported_media_type` | Corpo sem `Content-Type: application/json` | Ajuste o cabeçalho |
+| `422` | `invalid_input` | Parâmetro ou campo inválido | Corrija os dados; não adianta repetir igual |
+| `429` | `rate_limited` | Limite de requisições atingido | Espere o `Retry-After` |
+| `500` | `internal` | Erro inesperado do nosso lado | Tente de novo em instantes |
+| `503` | `unavailable` | A SaphiraPay está temporariamente indisponível | Espere o `Retry-After` e tente de novo |
+
+<Tip>
+  Repetir com segurança: `429` e `503` sempre trazem `Retry-After` (em segundos). Para `500`, `503` e falhas de rede,
+  repita com espera crescente (1 s, 2 s, 4 s...). Ao criar cobranças, mande `Idempotency-Key` para que a repetição
+  não crie uma cobrança a mais.
+</Tip>
+
+## Erros de autenticação
+
+| Situação | Resposta |
+| --- | --- |
+| Sem o cabeçalho `Authorization` | `401 unauthenticated` |
+| Chave digitada errado ou revogada no painel | `401 unauthenticated` |
+| Organização com acesso suspenso | `403 org_suspended` |
+
+## Limites
+
+| O quê | Limite |
+| --- | --- |
+| Requisições por chave de API | 120 por minuto |
+| Tamanho do corpo | 16 KB |
+| Tempo de cada requisição | 15 segundos |
+| Chaves ativas por organização | 10 |
+
+Passou do limite de requisições: `429 rate_limited` com `Retry-After`. A contagem recomeça a cada minuto.
+
+## Paginação e filtros
+
+`GET /v1/transactions` é paginada por cursor:
+
+| Parâmetro | Padrão | O que faz |
+| --- | --- | --- |
+| `limit` | `20` | Itens por página, de 1 a 100 |
+| `startingAfter` | | Id do último item da página anterior |
+| `status` | | Filtra pela situação da conferência |
+
+A resposta traz `hasMore`. Enquanto for `true`, peça a próxima página com `startingAfter` igual ao `id` do último
+item recebido.
+
+```bash
+curl "https://SEU_ENDERECO_DA_API/v1/transactions?limit=50&startingAfter=ID_DO_ULTIMO" \
+  -H "Authorization: Bearer sk_sandbox_..."
+```
+
+`GET /v1/products` devolve o catálogo inteiro, ativos primeiro. `GET /v1/checkouts` devolve as 200 cobranças mais
+recentes.
+
+## Erros mais comuns
+
+<AccordionGroup>
+  <Accordion title="401 mesmo com a chave certa">
+    Confira se o cabeçalho é `Authorization: Bearer sk_...`, com a palavra `Bearer` e um espaço. A chave pode ter
+    sido revogada no painel em **Integração > Chaves de API**.
+  </Accordion>
+  <Accordion title="415 ao criar produto ou cobrança">
+    Falta `Content-Type: application/json`. Algumas bibliotecas mandam `application/x-www-form-urlencoded` por padrão.
+  </Accordion>
+  <Accordion title="404 num recurso que existe">
+    O recurso é de outra organização: cada chave só enxerga os dados da organização em que foi criada. Confira também
+    o caminho, como `/v1/checkouts/{id}` e não `/v1/checkout/{id}`.
+  </Accordion>
+  <Accordion title="422 ao criar cobrança">
+    Produto inativo, de outra organização, repetido na lista ou quantidade menor que 1. Confira `items`.
+  </Accordion>
+  <Accordion title="409 ao cancelar cobrança">
+    Só dá para cancelar cobrança que ainda aguarda pagamento. Paga, vencida ou já cancelada devolve `409`.
+  </Accordion>
+</AccordionGroup>
+
+<Columns cols={3}>
+  <Card title="Chaves de API" icon="key-round" href="/pages/api/autenticacao">
+    Crie, guarde e revogue as chaves.
+  </Card>
+  <Card title="Modo Sandbox" icon="flask-conical" href="/pages/api/cobrancas">
+    Teste cobranças e pagamentos sem dinheiro real.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/pages/webhooks/visao-geral">
+    Receba os avisos de pagamento no seu sistema.
+  </Card>
+</Columns>

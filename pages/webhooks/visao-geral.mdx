@@ -39,6 +39,17 @@ No painel, abra **Integração > Webhooks**. Lá você encontra:
 
 ## Entregas e novas tentativas
 
+```mermaid
+flowchart TD
+    E[Evento acontece] --> T[Envio POST assinado ao seu endereço]
+    T --> R{Resposta 2xx em até 5 s?}
+    R -- Sim --> OK[Entregue]
+    R -- Não --> N{Já foram 5 tentativas?}
+    N -- Não --> W[Espera 10 s, 30 s, 2 min ou 10 min] --> T
+    N -- Sim --> F[Falhou: reenvie pelo painel]
+    F -. Reenviar evento .-> T
+```
+
 - Responda com **HTTP 2xx em até 5 segundos**. Qualquer outra resposta, ou nenhuma, conta como falha.
 - Depois de uma falha, a SaphiraPay tenta de novo após **10 s, 30 s, 2 min e 10 min**: 5 tentativas no total. Se todas
   falharem, o evento fica como **Falhou** e você pode reenviá-lo pelo painel.

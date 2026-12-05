@@ -1,0 +1,40 @@
+---
+title: Changelog
+description: O que mudou na API e na integração da SaphiraPay, do mais recente para o mais antigo.
+icon: history
+rss: true
+---
+
+Mudanças que podem pedir ajuste no seu sistema aparecem marcadas como **Atenção**. Acrescentar campos novos numa
+resposta não é considerado mudança incompatível: o seu código deve ignorar campos que não conhece.
+
+<Update label="05/12/2026" description="Respostas padronizadas e limites" tags={["API"]}>
+  - Novos códigos de erro, todos no formato `{"error": {"code", "message"}}`: `400 bad_request` (JSON inválido),
+    `405 method_not_allowed` (com o cabeçalho `Allow`), `413 payload_too_large` (corpo acima de 16 KB),
+    `415 unsupported_media_type` (corpo sem `Content-Type: application/json`) e `503 unavailable` (com `Retry-After`).
+  - Rota inexistente em `/v1` agora responde `404 not_found` em JSON.
+  - `429 rate_limited` traz `Retry-After` com os segundos exatos até a janela de 1 minuto virar.
+  - Cada requisição tem prazo de 15 segundos.
+  - **Atenção:** corpo enviado sem `Content-Type: application/json` passa a ser recusado com `415`.
+
+  Detalhes em [Introdução da API](/pages/referencia/introducao#códigos-de-status-http).
+</Update>
+
+<Update label="05/12/2026" description="Produtos, cobranças e checkout.paid" tags={["API", "Webhooks"]}>
+  - `POST /v1/products`, `GET /v1/products`, `GET /v1/products/{id}` e `POST /v1/products/{id}`.
+  - `POST /v1/checkouts` cria um link de pagamento Pix válido por 24 horas, com `Idempotency-Key` para repetir sem
+    duplicar. `GET /v1/checkouts`, `GET /v1/checkouts/{id}` e `POST /v1/checkouts/{id}/cancel`.
+  - Evento de webhook [`checkout.paid`](/pages/webhooks/eventos) quando a cobrança é paga.
+  - Webhooks para o endereço do seu sistema, com escolha de eventos e troca de segredo.
+</Update>
+
+<Update label="05/12/2026" description="Primeira versão da API" tags={["API"]}>
+  - Chaves de API por organização, `sk_sandbox_` e `sk_live_`, com até 120 requisições por minuto.
+  - `GET /v1/transactions` com paginação por cursor, `GET /v1/transactions/{id}` e
+    `GET /v1/reconciliation/summary`.
+</Update>
+
+<Update label="05/12/2026" description="Webhooks" tags={["Webhooks"]}>
+  - Evento [`reconciliation.discrepancy_detected`](/pages/webhooks/eventos) com assinatura HMAC, novas tentativas
+    e reenvio pelo painel.
+</Update>

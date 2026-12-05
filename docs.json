@@ -22,39 +22,70 @@
       {
         "language": "pt-BR",
         "default": true,
-        "groups": [
+        "tabs": [
           {
-            "group": "Começo",
-            "pages": [
-              "pages/introducao"
+            "tab": "Documentação",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "Começo",
+                "pages": [
+                  "pages/introducao",
+                  "pages/dashboard"
+                ]
+              },
+              {
+                "group": "Sua conta",
+                "pages": [
+                  "pages/papeis",
+                  "pages/convites",
+                  "pages/seguranca-da-conta"
+                ]
+              },
+              {
+                "group": "Vendas",
+                "pages": [
+                  "pages/api/cobrancas"
+                ]
+              },
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "pages/webhooks/visao-geral",
+                  "pages/webhooks/eventos",
+                  "pages/webhooks/validar-assinatura"
+                ]
+              }
             ]
           },
           {
-            "group": "Sua conta",
-            "pages": [
-              "pages/papeis",
-              "pages/convites",
-              "pages/seguranca-da-conta"
+            "tab": "Referência da API",
+            "icon": "code",
+            "groups": [
+              {
+                "group": "Começo",
+                "pages": [
+                  "pages/referencia/introducao",
+                  "pages/api/autenticacao"
+                ]
+              },
+              {
+                "group": "Endpoints",
+                "openapi": "openapi.yaml"
+              }
             ]
           },
           {
-            "group": "Integração",
-            "pages": [
-              "pages/webhooks/visao-geral",
-              "pages/webhooks/eventos",
-              "pages/webhooks/validar-assinatura"
+            "tab": "Changelog",
+            "icon": "history",
+            "groups": [
+              {
+                "group": "Changelog",
+                "pages": [
+                  "pages/changelog"
+                ]
+              }
             ]
-          },
-          {
-            "group": "API",
-            "pages": [
-              "pages/api/autenticacao",
-              "pages/api/cobrancas"
-            ]
-          },
-          {
-            "group": "Referência da API",
-            "openapi": "openapi.yaml"
           }
         ]
       }

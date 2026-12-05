@@ -45,16 +45,8 @@ Deu errado: `error.code` é estável para o seu código tratar; `error.message` 
 { "error": { "code": "unauthenticated", "message": "Chave de API ausente, inválida ou revogada. Envie Authorization: Bearer <sua chave>." } }
 ```
 
-| HTTP | `code` | Quando |
-| --- | --- | --- |
-| 401 | `unauthenticated` | Sem chave, chave inválida ou revogada |
-| 403 | `org_suspended` | O acesso da organização está suspenso |
-| 403 | `forbidden` | A chave não pode fazer essa operação |
-| 404 | `not_found` | O recurso não existe ou é de outra organização |
-| 409 | `conflict` | Conflita com o estado atual (ex.: cancelar uma cobrança já paga) |
-| 422 | `invalid_input` | Parâmetro ou corpo inválido |
-| 429 | `rate_limited` | Limite de requisições atingido |
-| 500 | `internal` | Erro nosso. Tente de novo em instantes |
+Todos os códigos HTTP, o que fazer em cada um, limites e paginação estão na
+[Introdução da referência da API](/pages/referencia/introducao).
 
 ## Limite de requisições
 

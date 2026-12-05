@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API SaphiraPay
-  version: "2026-12-01"
+  version: "2026-12-05"
   description: >-
     API pública da SaphiraPay para consultar vendas e conciliação, cadastrar produtos e criar cobranças.
     Autentique com a chave de API da organização no cabeçalho Authorization. Valores sempre em centavos.
