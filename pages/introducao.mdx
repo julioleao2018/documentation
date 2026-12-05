@@ -1,39 +1,36 @@
 ---
 title: Introdução
-description: O que é a SaphiraPay, o que já está disponível e como esta documentação está organizada.
+description: Conheça a SaphiraPay e como esta documentação vai ajudar você a vender e acompanhar seus recebimentos.
 icon: book-open
 ---
 
 A SaphiraPay é uma plataforma de pagamentos para lojistas brasileiros: Pix e cartão, conciliação e repasses, com um
-painel para acompanhar tudo. Esta documentação acompanha o produto desde a primeira etapa.
+painel para acompanhar tudo em um só lugar.
 
-## O que já está disponível
+## Comece pela sua conta
 
-A fundação do produto: **acesso**. Lojistas entram no **portal**, a equipe SaphiraPay opera o **backoffice**, e cada
-pessoa vê apenas o que o papel dela permite na própria organização.
+Sua empresa é uma **organização** na SaphiraPay. Depois que a nossa equipe cria a organização, quem vai administrá-la
+recebe um convite por e-mail e, a partir daí, chama o restante do time.
 
 <Columns cols={2}>
-  <Card title="Primeiros passos" icon="rocket" href="/pages/primeiros-passos">
-    Suba o ambiente local e percorra a jornada do backoffice ao portal.
+  <Card title="Papéis e permissões" icon="users" href="/pages/papeis">
+    O que um Administrador e uma Consulta podem fazer no painel.
   </Card>
-  <Card title="Organizações e papéis" icon="store" href="/pages/organizacoes-e-papeis">
-    Administrador, Consulta e admin interno: quem pode fazer o quê.
+  <Card title="Convidar sua equipe" icon="mail-plus" href="/pages/convites">
+    Como enviar convites, aceitar e o que fazer se o link venceu.
   </Card>
-  <Card title="Autenticação e sessões" icon="shield-check" href="/pages/autenticacao-e-sessoes">
-    Senhas, sessões no servidor, CSRF, segundo fator e recuperação de senha.
-  </Card>
-  <Card title="Referência da API" icon="braces" href="/api-reference/introducao">
-    Cada rota, com parâmetros, respostas e erros, gerada do contrato OpenAPI.
+  <Card title="Segurança da conta" icon="shield-check" href="/pages/seguranca-da-conta">
+    Senha, saída e recuperação de acesso.
   </Card>
 </Columns>
 
-## O que vem depois
+## Em breve
 
-- Integração com a adquirente (Cappta) e pagamentos com Pix e cartão.
-- API pública com chaves de acesso para integrar a loja, webhooks e SDKs.
-- Saph, o agente que investiga divergências de conciliação.
+- **Pagamentos** com Pix e cartão.
+- **API** com chaves de acesso, webhooks e SDKs para integrar sua loja.
+- **Conciliação e repasses** acompanhados no painel.
 
 <Info>
-  **Para agentes de IA:** todo o conteúdo está em texto simples. `/llms.txt` lista as páginas, `/llms-full.txt` traz
-  tudo num arquivo só, e cada página tem a versão Markdown terminando em `.md`.
+  **Para agentes de IA:** cada página tem uma versão em Markdown (o mesmo endereço terminando em `.md`), e o
+  `/llms.txt` lista todas as páginas.
 </Info>

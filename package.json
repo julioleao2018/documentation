@@ -1,12 +1,11 @@
 {
   "name": "saphirapay-documentation",
   "private": true,
-  "description": "Documentação da SaphiraPay (Mintlify).",
+  "description": "Documentação pública da SaphiraPay (Mintlify).",
   "scripts": {
     "dev": "mint dev --port 3400",
     "validate": "mint validate",
-    "broken-links": "mint broken-links",
-    "sync:openapi": "node -e \"require('fs').copyFileSync(process.argv[1] || '../saphirapay/api/openapi.yaml', 'openapi.yaml')\""
+    "broken-links": "mint broken-links"
   },
   "devDependencies": {
     "mint": "4.3.137"

@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "SaphiraPay",
-  "description": "Documentação da SaphiraPay: conceitos, guias e referência da API.",
+  "description": "Documentação da SaphiraPay para lojistas e desenvolvedores.",
   "colors": {
     "primary": "#102a56",
     "light": "#9dbbf0",
@@ -22,39 +22,14 @@
       {
         "language": "pt-BR",
         "default": true,
-        "tabs": [
+        "groups": [
           {
-            "tab": "Documentação",
-            "icon": "book-open",
-            "groups": [
-              {
-                "group": "Começo",
-                "pages": ["pages/introducao", "pages/primeiros-passos"]
-              },
-              {
-                "group": "Conceitos",
-                "pages": [
-                  "pages/organizacoes-e-papeis",
-                  "pages/autenticacao-e-sessoes",
-                  "pages/convites",
-                  "pages/backoffice"
-                ]
-              }
-            ]
+            "group": "Começo",
+            "pages": ["pages/introducao"]
           },
           {
-            "tab": "Referência da API",
-            "icon": "braces",
-            "groups": [
-              {
-                "group": "Visão geral",
-                "pages": ["api-reference/introducao"]
-              },
-              {
-                "group": "Endpoints",
-                "openapi": "openapi.yaml"
-              }
-            ]
+            "group": "Sua conta",
+            "pages": ["pages/papeis", "pages/convites", "pages/seguranca-da-conta"]
           }
         ]
       }

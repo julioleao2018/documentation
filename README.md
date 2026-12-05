@@ -1,7 +1,11 @@
 # Documentação da SaphiraPay
 
-Documentação oficial da SaphiraPay: conceitos, guias e referência da API, em português.
-Feita com [Mintlify](https://mintlify.com): este repositório guarda só conteúdo (MDX) e configuração.
+Documentação **pública** da SaphiraPay, para clientes: lojistas que usam o painel e desenvolvedores que integram a
+loja. Feita com [Mintlify](https://mintlify.com): este repositório guarda só conteúdo (MDX) e configuração.
+
+> **Só entra aqui o que um cliente precisa saber.** Como rodar o app, operar o backoffice, detalhes de segurança
+> (limites, cookies, rotas internas) e a API interna do painel ficam no repositório do app, em `README.md`,
+> `docs/` e `api/openapi.yaml`. Na dúvida, pergunte: "isto ajuda um cliente ou um atacante?".
 
 ## Rodar localmente
 
@@ -23,22 +27,11 @@ npm run broken-links  # links internos
 
 ```
 .
-├── pages/            # conteúdo principal (introdução, primeiros passos, conceitos)
-├── api-reference/    # visão geral da API; as rotas são geradas do openapi.yaml
+├── pages/            # conteúdo (introdução e "Sua conta")
 ├── images/           # imagens e capturas usadas nas páginas
 ├── logo/             # logo para tema claro e escuro
 ├── docs.json         # configuração do Mintlify (tema, cores, navegação)
-├── favicon.svg
-└── openapi.yaml      # contrato da API, copiado do repositório do app
-```
-
-## Atualizar a referência da API
-
-O contrato vive no repositório do app (`api/openapi.yaml`). Com os dois repositórios lado a lado na mesma pasta:
-
-```bash
-npm run sync:openapi                         # copia de ../saphirapay/api/openapi.yaml
-npm run sync:openapi -- caminho/openapi.yaml # ou de outro lugar
+└── favicon.svg
 ```
 
 ## Escrever
@@ -53,7 +46,8 @@ npm run sync:openapi -- caminho/openapi.yaml # ou de outro lugar
 Requer uma conta no Mintlify ligada a este repositório (plano gratuito: hospedagem, domínio próprio e até 5
 editores). Cada push na `main` publica.
 
-## Pendências conhecidas
+## Próximos passos
 
-- Os endereços das rotas da API vêm do `summary` do OpenAPI e ficam com acentos. A API pública (etapa de
-  pagamentos) deve nascer com `operationId` e resumos curtos pensados para URL.
+- **API pública** (etapa de pagamentos): uma aba "Referência da API" gerada de um `openapi.yaml` próprio, com chaves
+  de acesso, Pix, cobranças e webhooks. Pensar em `operationId` e resumos curtos, que viram os endereços das páginas.
+- **SDKs**, quando existirem, cada um no seu repositório.

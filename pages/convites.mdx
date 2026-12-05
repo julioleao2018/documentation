@@ -1,44 +1,46 @@
 ---
-title: Convites
-description: Como pessoas entram numa organização, por que o link vale uma vez e o que acontece em cada estado do convite.
+title: Convidar sua equipe
+description: Como chamar pessoas para a sua organização, aceitar um convite e o que fazer em cada situação do link.
 icon: mail-plus
 ---
 
-Ninguém entra numa organização sem convite. O backoffice convida o primeiro Administrador ao criar a organização;
-depois, os Administradores do lojista convidam quem precisarem.
+Ninguém entra na sua organização sem convite. O primeiro Administrador é convidado pela equipe SaphiraPay quando a
+organização é criada; depois, os Administradores convidam quem precisarem.
 
-## Ciclo de vida
+## Enviar um convite
 
-| Estado | Significado | O que a pessoa vê no link |
-| --- | --- | --- |
-| `pending` | Enviado, dentro do prazo | Cadastro (conta nova) ou botão de aceitar (conta existente) |
-| `accepted` | Já usado | "Este convite já foi usado" |
-| `revoked` | Cancelado por um Administrador ou pelo backoffice | "Este convite foi cancelado" |
-| `expired` | Passou de 7 dias | "Este convite expirou" |
+<Steps>
+  <Step title="Abra a Equipe">
+    No painel, entre em **Equipe**. Só Administradores veem essa área.
+  </Step>
+  <Step title="Informe e-mail e papel">
+    Digite o e-mail da pessoa e escolha **Administrador** ou **Consulta**. Veja
+    [Papéis e permissões](/pages/papeis).
+  </Step>
+  <Step title="Acompanhe">
+    O convite aparece na lista de pendentes até ser aceito. Se mudar de ideia, cancele por ali: o link deixa de
+    funcionar na hora.
+  </Step>
+</Steps>
 
-## Regras
+## Aceitar um convite
 
-- O link tem um token aleatório de 256 bits e vale **7 dias**. O banco guarda só o hash do token.
-- Há no máximo um convite pendente por e-mail em cada organização. Para reenviar um convite vencido, basta convidar
-  de novo.
-- Se o e-mail não puder ser enviado, o convite é cancelado e a tela avisa para tentar de novo.
-- O token nunca aparece em respostas da API, logs ou auditoria. Para consultar um convite, ele vai no corpo da
-  requisição (`POST /api/invitations/lookup`), não na URL.
+Abra o link do e-mail. O convite mostra a organização, o papel e até quando vale.
 
-## Pessoa nova
+- **Ainda não tem conta:** informe seu nome e crie uma senha. Você já entra no painel.
+- **Já tem conta:** clique em **Entrar para aceitar**, faça login e confirme.
 
-Abrir o link recebido no e-mail convidado já prova o acesso a esse e-mail. A tela pede só **nome** e **senha**. Numa
-única transação, a API:
+O convite é pessoal: só funciona para o e-mail que o recebeu.
 
-1. trava o convite;
-2. confere que ele está pendente e no prazo;
-3. cria a conta (já com o e-mail verificado);
-4. marca o convite como usado e cria o vínculo com o papel do convite.
+## Situações do link
 
-Se o mesmo link for enviado várias vezes ao mesmo tempo, só uma tentativa cria a conta. As outras recebem
-`410 invite_used`.
+| O que aparece | O que fazer |
+| --- | --- |
+| Este convite expirou | O link vale 7 dias. Peça a um Administrador para enviar outro. |
+| Este convite foi cancelado | Fale com quem convidou você. |
+| Este convite já foi usado | Seu acesso já está liberado: é só entrar. |
+| Você está conectado com outro e-mail | Saia e entre com a conta do e-mail convidado. |
 
-## Quem já tem conta
-
-O link mostra **Entrar para aceitar**. Depois do login, a pessoa confirma o convite. O e-mail da conta precisa ser o
-mesmo do convite: uma conta com outro e-mail recebe `403 invite_email_mismatch`.
+<Note>
+  Não encontrou o e-mail? Confira a caixa de spam e se o endereço informado no convite está certo.
+</Note>
