@@ -27,7 +27,8 @@ npm run broken-links  # links internos
 
 ```
 .
-├── pages/            # conteúdo (introdução e "Sua conta")
+├── pages/            # conteúdo: Documentação, referencia/ (Introdução da API) e changelog.mdx
+├── openapi.yaml      # API pública /v1: gera os endpoints da aba Referência da API
 ├── images/           # imagens e capturas usadas nas páginas
 ├── logo/             # logo para tema claro e escuro
 ├── docs.json         # configuração do Mintlify (tema, cores, navegação)
@@ -36,7 +37,9 @@ npm run broken-links  # links internos
 
 ## Escrever
 
-- Uma página nova é um `.mdx` em `pages/` e uma linha em `navigation` no `docs.json`.
+- Uma página nova é um `.mdx` em `pages/` e uma linha na aba certa (`navigation.languages[0].tabs`) do `docs.json`.
+- Mudou a API pública: atualize o `openapi.yaml` e acrescente um `<Update>` no topo de `pages/changelog.mdx`.
+- Fluxogramas: bloco ` ```mermaid `.
 - Componentes: `<Columns>`/`<Card>`, `<Steps>`/`<Step title>`, `<Note>`, `<Info>`, `<Warning>`, `<Check>`, `<Danger>`.
 - Ícones: [Lucide](https://lucide.dev/icons), pelo nome (`icon: shield-check`).
 - `llms.txt`, `llms-full.txt` e a versão `.md` de cada página são gerados pelo Mintlify na publicação.
@@ -48,6 +51,5 @@ editores). Cada push na `main` publica.
 
 ## Próximos passos
 
-- **API pública** (etapa de pagamentos): uma aba "Referência da API" gerada de um `openapi.yaml` próprio, com chaves
-  de acesso, Pix, cobranças e webhooks. Pensar em `operationId` e resumos curtos, que viram os endereços das páginas.
+- Abas **SDKs**, **CLI** e **Ferramentas**, quando existirem.
 - **SDKs**, quando existirem, cada um no seu repositório.
