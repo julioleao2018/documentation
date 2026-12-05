@@ -30,6 +30,10 @@
           {
             "group": "Sua conta",
             "pages": ["pages/papeis", "pages/convites", "pages/seguranca-da-conta"]
+          },
+          {
+            "group": "Integração",
+            "pages": ["pages/webhooks/visao-geral", "pages/webhooks/eventos", "pages/webhooks/validar-assinatura"]
           }
         ]
       }

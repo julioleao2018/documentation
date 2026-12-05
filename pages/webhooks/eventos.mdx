@@ -1,0 +1,60 @@
+---
+title: Eventos
+description: Os avisos que a SaphiraPay envia, com os campos e um exemplo.
+icon: bell-ring
+---
+
+## reconciliation.discrepancy_detected
+
+Sai quando uma venda **passa** a ter diferença entre o repasse esperado e o recebido. Um aviso por mudança: se o
+provedor repetir a mesma atualização, nenhum aviso novo é criado. Valores sempre em **centavos**, sem casas decimais.
+
+```json Exemplo (dados fictícios)
+{
+  "id": "evt_6f1c2a9e-0b7d-4c55-9a10-3e2f8d1b7c40",
+  "type": "reconciliation.discrepancy_detected",
+  "apiVersion": "2026-12-01",
+  "createdAt": "2026-12-05T14:22:31Z",
+  "environment": "sandbox",
+  "data": {
+    "transaction": {
+      "id": "0d9b7f3e-5a21-4e8c-b1f0-2c6a9e4d8b17",
+      "externalId": "EC-1001-V0001",
+      "establishmentId": "EC-1001"
+    },
+    "currency": "BRL",
+    "expectedNetCents": 14520,
+    "receivedNetCents": 12020,
+    "diffCents": -2500,
+    "providerVersion": 2
+  }
+}
+```
+
+| Campo | O que é |
+| --- | --- |
+| `id` | Id do evento. O mesmo em todas as tentativas e no reenvio: use para não processar duas vezes. |
+| `type` | Tipo do evento. |
+| `apiVersion` | Versão do formato. Muda só se o corpo mudar de forma incompatível. |
+| `createdAt` | Quando o evento foi criado (UTC). |
+| `environment` | `sandbox` (dados fictícios) ou `production`. |
+| `data.transaction` | A venda: id na SaphiraPay, id no provedor (`externalId`) e estabelecimento. |
+| `data.expectedNetCents` | Repasse esperado, em centavos. |
+| `data.receivedNetCents` | Repasse recebido, em centavos. |
+| `data.diffCents` | Recebido menos esperado, em centavos. **Negativo: você recebeu menos.** `-2500` = R$ 25,00 a menos. |
+| `data.currency` | Sempre `BRL`. |
+| `data.providerVersion` | Versão da venda no provedor. Avisos podem chegar fora de ordem: guarde a maior que já viu. |
+
+## webhook.test
+
+Enviado quando o Administrador clica em **Enviar evento de teste** no painel. Serve para testar o recebimento e a
+validação da assinatura sem depender de uma venda. Ignore o conteúdo de `data`.
+
+## Cabeçalhos
+
+| Cabeçalho | Conteúdo |
+| --- | --- |
+| `SaphiraPay-Signature` | Assinatura do corpo. Veja [Validar a assinatura](/pages/webhooks/validar-assinatura). |
+| `SaphiraPay-Event-Id` | O mesmo `id` do corpo. |
+| `SaphiraPay-Event-Type` | O mesmo `type` do corpo. |
+| `SaphiraPay-Delivery-Attempt` | Número da tentativa: 1 na primeira, 2 na segunda, e assim por diante. |

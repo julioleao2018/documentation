@@ -1,0 +1,61 @@
+---
+title: Validar a assinatura
+description: Confirme que o aviso veio da SaphiraPay e não processe o mesmo evento duas vezes.
+icon: key-round
+---
+
+Todo aviso traz o cabeçalho `SaphiraPay-Signature`. Confira **antes** de interpretar o JSON: sem essa conferência,
+qualquer pessoa que descubra o seu endereço poderia enviar avisos falsos.
+
+```text
+SaphiraPay-Signature: t=1796480551,v1=5d2c...
+```
+
+<Steps>
+  <Step title="Leia o corpo bruto">
+    Use o corpo exatamente como chegou, antes de qualquer parser de JSON. Reformatar o JSON muda a assinatura.
+  </Step>
+  <Step title="Separe t e v1">
+    `t` é o horário do envio (segundos desde 1970, UTC). `v1` é a assinatura em hexadecimal.
+  </Step>
+  <Step title="Calcule e compare">
+    Calcule HMAC-SHA256 com o seu segredo sobre `<t>.<corpo bruto>` e compare com `v1` em tempo constante.
+  </Step>
+  <Step title="Confira o horário">
+    Recuse se `t` estiver a mais de 5 minutos do seu relógio. Isso impede que um aviso antigo seja reaproveitado.
+  </Step>
+</Steps>
+
+O segredo fica em **Integração > Webhooks**, visível só para o Administrador. Guarde no servidor, nunca no front.
+
+```js Node.js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function webhookValido(corpoBruto, cabecalho, segredo) {
+  const partes = Object.fromEntries(cabecalho.split(",").map((p) => p.trim().split("=")));
+  const t = Number(partes.t);
+  if (!t || Math.abs(Date.now() / 1000 - t) > 300) return false; // fora da janela de 5 minutos
+
+  const esperado = createHmac("sha256", segredo).update(`${t}.${corpoBruto}`).digest();
+  const recebido = Buffer.from(partes.v1 ?? "", "hex");
+  return recebido.length === esperado.length && timingSafeEqual(recebido, esperado);
+}
+```
+
+## Entregas repetidas
+
+O mesmo evento pode chegar mais de uma vez: numa nova tentativa depois de uma falha ou num reenvio pelo painel. Use o
+`id` para aplicar o efeito uma vez só, e responda 2xx mesmo quando já tiver processado.
+
+```js Node.js
+const evento = JSON.parse(corpoBruto);
+if (await jaProcessado(evento.id)) return res.status(200).end(); // responde 2xx e não repete o efeito
+await processar(evento);         // de preferência numa fila, para responder rápido
+await marcarProcessado(evento.id);
+res.status(200).end();
+```
+
+<Tip>
+  Responda rápido e processe depois. Se o seu sistema demorar mais de 5 segundos, a SaphiraPay conta como falha e tenta
+  de novo.
+</Tip>
