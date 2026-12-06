@@ -7,16 +7,20 @@ icon: users
 Cada pessoa entra na sua organização com um **papel**. O papel define o que ela pode ver e fazer, e vale só dentro da
 sua organização: ninguém de outra empresa vê os seus dados.
 
-| | Administrador | Consulta |
-| --- | --- | --- |
-| Ver o painel da organização | Sim | Sim |
-| Ver o próprio perfil | Sim | Sim |
-| Ver a equipe e os convites | Sim | Não |
-| Convidar pessoas | Sim | Não |
-| Cancelar convites pendentes | Sim | Não |
+| | Administrador | Desenvolvedor | Consulta |
+| --- | --- | --- | --- |
+| Ver o painel, as vendas, os clientes e as assinaturas | Sim | Sim | Sim |
+| Ver o próprio perfil | Sim | Sim | Sim |
+| Criar produtos, clientes e cobranças; cancelar cobranças e assinaturas | Sim | Sim | Não |
+| Criar e revogar chaves de API | Sim | Sim | Não |
+| Configurar webhooks | Sim | Sim | Não |
+| Ver a equipe e os convites | Sim | Não | Não |
+| Convidar pessoas e cancelar convites | Sim | Não | Não |
+| Ver a auditoria | Sim | Não | Não |
 
 <Check>
-  Use **Consulta** para quem só precisa acompanhar resultados, como contabilidade ou parceiros. Reserve
+  Use **Desenvolvedor** para quem integra o seu sistema com a SaphiraPay: cuida das chaves, dos webhooks e das vendas,
+  sem mexer na equipe. Use **Consulta** para quem só acompanha resultados, como contabilidade ou parceiros. Reserve
   **Administrador** para quem cuida da conta.
 </Check>
 

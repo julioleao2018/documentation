@@ -80,7 +80,8 @@ Sai quando uma [cobrança](/pages/api/cobrancas) é paga. Um aviso por cobrança
 | `data.amountCents` | Valor pago, em centavos. |
 | `data.method` | Forma de pagamento. Hoje, `pix`. |
 | `data.paidAt` | Quando o pagamento foi confirmado (UTC). |
-| `data.items` | Produtos, quantidades e preços da cobrança. |
+| `data.items` | Produtos, quantidades e preços da cobrança. Item de produto recorrente traz `cycle` (`monthly` ou `yearly`). |
+| `data.customerId` | O cliente da cobrança, quando informado (some quando vazio). Com produto recorrente, a [assinatura](/pages/api/assinaturas) dele começa neste pagamento. |
 
 ## webhook.test
 

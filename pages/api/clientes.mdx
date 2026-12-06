@@ -1,0 +1,32 @@
+---
+title: Clientes
+description: Cadastre quem compra da sua loja para cobrar assinaturas e achar cada compra pelo cliente.
+icon: contact
+---
+
+Um **cliente** tem nome, e-mail e, se você quiser, CPF ou CNPJ. O e-mail é único na sua organização. Toda
+[assinatura](/pages/api/assinaturas) pertence a um cliente; numa venda única, informar o cliente é opcional.
+
+## Pelo painel
+
+Em **Vendas > Clientes**, preencha nome, e-mail e CPF ou CNPJ (opcional) e clique em **Criar cliente**. A busca acha o
+cliente pelo id, pelo e-mail ou por parte do nome.
+
+## Pela API
+
+```bash
+curl -X POST https://SEU_ENDERECO_DA_API/v1/customers \
+  -H "Authorization: Bearer sk_sandbox_..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Marina Prado", "email": "marina@exemplo.com", "taxId": "123.456.789-09"}'
+```
+
+A resposta traz `data.id`, que você usa como `customerId` na cobrança. O CPF ou CNPJ volta só com os dígitos.
+
+| Situação | Resposta |
+| --- | --- |
+| E-mail já cadastrado na sua organização | `409 conflict`. Busque o cliente com `GET /v1/customers?q=e-mail`. |
+| Nome vazio, e-mail inválido ou documento sem 11 ou 14 dígitos | `422 invalid_input` |
+
+`GET /v1/customers` devolve do mais recente para o mais antigo, em páginas por cursor (`limit`, `startingAfter`,
+`hasMore`), como as [cobranças](/pages/api/cobrancas).

@@ -3,7 +3,7 @@ info:
   title: API SaphiraPay
   version: "2026-12-05"
   description: >-
-    API pública da SaphiraPay para consultar vendas e conciliação, cadastrar produtos e criar cobranças.
+    API pública da SaphiraPay para consultar vendas e conciliação, cadastrar produtos e clientes, criar cobranças e acompanhar assinaturas.
     Autentique com a chave de API da organização no cabeçalho Authorization. Valores sempre em centavos.
 servers:
   - url: "{baseUrl}"
@@ -17,6 +17,8 @@ tags:
   - name: Transações
   - name: Produtos
   - name: Cobranças
+  - name: Clientes
+  - name: Assinaturas
 paths:
   /v1/transactions:
     get:
@@ -96,6 +98,9 @@ paths:
                 name: { type: string, minLength: 1, maxLength: 120 }
                 description: { type: string, maxLength: 1000 }
                 priceCents: { type: integer, minimum: 100, maximum: 100000000, example: 4990 }
+                cycle:
+                  description: Mensal ou anual torna o produto recorrente; omita para venda única. Não muda depois.
+                  oneOf: [{ $ref: "#/components/schemas/Cycle" }]
       responses:
         "201": { description: Produto criado., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Product" } } } } } }
         "422": { $ref: "#/components/responses/Erro" }
@@ -155,6 +160,7 @@ paths:
       summary: Criar cobrança
       description: >-
         Cria um link de pagamento Pix válido por 24 horas com produtos ativos, no preço de agora.
+        Produto recorrente vai sozinho, com quantidade 1 e customerId; pago, abre a assinatura.
         Com Idempotency-Key já usada, devolve a cobrança existente com HTTP 200.
       parameters:
         - name: Idempotency-Key
@@ -180,6 +186,7 @@ paths:
                       productId: { type: string, format: uuid }
                       quantity: { type: integer, minimum: 1, maximum: 100 }
                 externalRef: { type: string, maxLength: 100, description: Referência no seu sistema, como o número do pedido. }
+                customerId: { type: string, format: uuid, description: Cliente da cobrança. Obrigatório com produto recorrente. }
       responses:
         "201": { description: Cobrança criada., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Checkout" } } } } } }
         "200": { description: Mesma Idempotency-Key; a cobrança que já existia., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Checkout" } } } } } }
@@ -200,6 +207,93 @@ paths:
       parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
         "200": { description: Cobrança cancelada., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Checkout" } } } } } }
+        "404": { $ref: "#/components/responses/Erro" }
+        "409": { $ref: "#/components/responses/Erro" }
+  /v1/customers:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes
+      description: Do mais recente para o mais antigo, em páginas por cursor. `q` busca por id, e-mail ou nome.
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: startingAfter, in: query, description: Id do último item da página anterior., schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string, maxLength: 254 } }
+      responses:
+        "200":
+          description: Página de clientes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, hasMore]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Customer" } }
+                  hasMore: { type: boolean }
+        "422": { $ref: "#/components/responses/Erro" }
+    post:
+      tags: [Clientes]
+      summary: Cadastrar cliente
+      description: O e-mail é único na sua organização; repetido responde 409 `conflict`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+                email: { type: string, format: email, maxLength: 254 }
+                taxId: { type: string, description: "CPF ou CNPJ, com ou sem pontuação.", example: "123.456.789-09" }
+      responses:
+        "201": { description: Cliente cadastrado., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Customer" } } } } } }
+        "409": { $ref: "#/components/responses/Erro" }
+        "422": { $ref: "#/components/responses/Erro" }
+  /v1/customers/{id}:
+    get:
+      tags: [Clientes]
+      summary: Consultar cliente
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: O cliente., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Customer" } } } } } }
+        "404": { $ref: "#/components/responses/Erro" }
+  /v1/subscriptions:
+    get:
+      tags: [Assinaturas]
+      summary: Listar assinaturas
+      description: Da mais recente para a mais antiga, em páginas por cursor. `customerId` filtra por cliente.
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: startingAfter, in: query, description: Id do último item da página anterior., schema: { type: string, format: uuid } }
+        - { name: customerId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Página de assinaturas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, hasMore]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Subscription" } }
+                  hasMore: { type: boolean }
+        "422": { $ref: "#/components/responses/Erro" }
+  /v1/subscriptions/{id}:
+    get:
+      tags: [Assinaturas]
+      summary: Consultar assinatura
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: A assinatura., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Subscription" } } } } } }
+        "404": { $ref: "#/components/responses/Erro" }
+  /v1/subscriptions/{id}/cancel:
+    post:
+      tags: [Assinaturas]
+      summary: Cancelar assinatura
+      description: A assinatura deixa de renovar. Já cancelada responde 409 `conflict`.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Assinatura cancelada., content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Subscription" } } } } } }
         "404": { $ref: "#/components/responses/Erro" }
         "409": { $ref: "#/components/responses/Erro" }
 components:
@@ -253,6 +347,39 @@ components:
         expectedPayoutOn: { type: string, format: date }
         receivedOn: { type: [string, "null"], format: date }
         syncedAt: { type: string, format: date-time }
+    Cycle:
+      type: string
+      enum: [monthly, yearly]
+      description: "monthly: mensal. yearly: anual."
+    Customer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        taxId: { type: [string, "null"], description: CPF ou CNPJ só com dígitos. }
+        createdAt: { type: string, format: date-time }
+    Subscription:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [active, cancelled] }
+        name: { type: string, description: Nome do plano no momento da compra. }
+        amountCents: { type: integer }
+        currency: { type: string, const: BRL }
+        cycle: { $ref: "#/components/schemas/Cycle" }
+        method: { type: string, example: pix }
+        productId: { type: string, format: uuid }
+        checkoutId: { type: string, format: uuid, description: A cobrança paga que abriu a assinatura. }
+        customer:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            email: { type: string }
+        startedAt: { type: string, format: date-time }
+        nextChargeAt: { type: [string, "null"], format: date-time, description: Próxima renovação; null quando cancelada. }
+        cancelledAt: { type: [string, "null"], format: date-time }
     Product:
       type: object
       properties:
@@ -260,6 +387,7 @@ components:
         name: { type: string }
         description: { type: string }
         priceCents: { type: integer }
+        cycle: { type: [string, "null"], enum: [monthly, yearly, null], description: null para venda única. }
         active: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -280,7 +408,9 @@ components:
               name: { type: string }
               quantity: { type: integer }
               unitCents: { type: integer }
+              cycle: { $ref: "#/components/schemas/Cycle" }
         externalRef: { type: string }
+        customerId: { type: [string, "null"], format: uuid }
         url: { type: string, format: uri, description: Página de pagamento para mandar ao cliente. }
         environment: { $ref: "#/components/schemas/Environment" }
         method: { type: string, example: pix }

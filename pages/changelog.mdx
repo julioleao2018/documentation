@@ -8,6 +8,18 @@ rss: true
 Mudanças que podem pedir ajuste no seu sistema aparecem marcadas como **Atenção**. Acrescentar campos novos numa
 resposta não é considerado mudança incompatível: o seu código deve ignorar campos que não conhece.
 
+<Update label="05/12/2026" description="Clientes, assinaturas e papel Desenvolvedor" tags={["API", "Webhooks"]}>
+  - [Clientes](/pages/api/clientes): `POST /v1/customers`, `GET /v1/customers` (com busca `q` e cursor) e
+    `GET /v1/customers/{id}`.
+  - Produto recorrente: `cycle` = `monthly` ou `yearly` em `POST /v1/products`. Produtos trazem `cycle` (`null` na
+    venda única).
+  - `POST /v1/checkouts` aceita `customerId`, obrigatório com produto recorrente. Paga, a cobrança abre a
+    [assinatura](/pages/api/assinaturas): `GET /v1/subscriptions`, `GET /v1/subscriptions/{id}` e
+    `POST /v1/subscriptions/{id}/cancel`.
+  - `checkout.paid` passa a trazer `customerId` (quando houver) e `cycle` nos itens recorrentes.
+  - Novo [papel](/pages/papeis) **Desenvolvedor**: chaves, webhooks e vendas, sem equipe nem auditoria.
+</Update>
+
 <Update label="05/12/2026" description="Limites por organização e paginação de cobranças" tags={["API", "Webhooks"]}>
   - O limite de requisições passa a ser **por organização**, somando todas as chaves: **3.000 por minuto** (antes,
     120 por minuto por chave). Pode ser aumentado pela SaphiraPay.

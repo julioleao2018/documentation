@@ -1,0 +1,76 @@
+---
+title: Assinaturas
+description: Venda planos mensais ou anuais e acompanhe MRR, churn e LTV.
+icon: repeat
+---
+
+Uma **assinatura** começa quando o cliente paga a cobrança de um **produto recorrente**. Ela fica ativa até você
+cancelar e mostra a próxima renovação em `nextChargeAt`.
+
+<Info>
+  **Modo Sandbox.** A renovação automática a cada ciclo depende da cobrança recorrente do parceiro e chega depois. Hoje
+  a assinatura registra o primeiro pagamento, a data da próxima renovação e o cancelamento.
+</Info>
+
+## Como funciona
+
+```mermaid
+sequenceDiagram
+    participant S as Seu sistema
+    participant API as API SaphiraPay
+    participant C as Cliente
+    S->>API: POST /v1/products (cycle: monthly)
+    S->>API: POST /v1/customers
+    S->>API: POST /v1/checkouts (produto recorrente e customerId)
+    API-->>S: data.url
+    S->>C: Envia o link
+    C->>API: Paga com Pix
+    API->>S: Webhook checkout.paid (customerId, cycle)
+    S->>API: GET /v1/subscriptions?customerId=...
+    API-->>S: Assinatura active
+```
+
+<Steps>
+  <Step title="Crie o plano">
+    Um produto com `cycle` = `monthly` (mensal) ou `yearly` (anual). O ciclo, como o preço, não muda depois.
+    ```bash
+    curl -X POST https://SEU_ENDERECO_DA_API/v1/products \
+      -H "Authorization: Bearer sk_sandbox_..." \
+      -H "Content-Type: application/json" \
+      -d '{"name": "Clube mensal", "priceCents": 3990, "cycle": "monthly"}'
+    ```
+  </Step>
+  <Step title="Cadastre o cliente">
+    Veja [Clientes](/pages/api/clientes).
+  </Step>
+  <Step title="Cobre a primeira parcela">
+    O produto recorrente vai sozinho na cobrança, com quantidade 1 e o `customerId`. Sem isso, a resposta é
+    `422 invalid_input`.
+    ```bash
+    curl -X POST https://SEU_ENDERECO_DA_API/v1/checkouts \
+      -H "Authorization: Bearer sk_sandbox_..." \
+      -H "Content-Type: application/json" \
+      -d '{"items": [{"productId": "ID_DO_PLANO", "quantity": 1}], "customerId": "ID_DO_CLIENTE"}'
+    ```
+  </Step>
+  <Step title="Acompanhe">
+    Paga a cobrança, chega o [`checkout.paid`](/pages/webhooks/eventos) e a assinatura aparece em
+    `GET /v1/subscriptions`. Para cancelar: `POST /v1/subscriptions/{id}/cancel`.
+  </Step>
+</Steps>
+
+## No painel
+
+**Vendas > Assinaturas** mostra a lista (cliente, ciclo, valor, início, status e método), os checkouts de assinatura
+e os números:
+
+| Número | Como é calculado |
+| --- | --- |
+| MRR | Soma das assinaturas ativas por mês. O plano anual conta 1/12 do valor. |
+| Total de assinantes | Assinaturas ativas agora. |
+| LTV | Ticket médio mensal dividido pelo churn dos últimos 30 dias. Sem cancelamento no período, aparece **Sem dados**. |
+| Novos assinantes e cancelamentos | Assinaturas que começaram ou foram canceladas no período escolhido. |
+| Plano mais vendido | O plano com mais assinaturas novas no período. |
+| Churn | Cancelamentos do período sobre as ativas no início dele mais as novas. |
+
+MRR e churn também aparecem no [Painel](/pages/dashboard).

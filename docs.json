@@ -45,7 +45,9 @@
               {
                 "group": "Vendas",
                 "pages": [
-                  "pages/api/cobrancas"
+                  "pages/api/cobrancas",
+                  "pages/api/clientes",
+                  "pages/api/assinaturas"
                 ]
               },
               {
