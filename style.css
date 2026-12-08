@@ -1,0 +1,4 @@
+/* Esconde o selo "Suportado por mintlify" do rodapé. */
+a[href*="utm_campaign=poweredBy"] {
+  display: none !important;
+}
